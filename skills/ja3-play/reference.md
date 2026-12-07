@@ -95,6 +95,16 @@ A test fight starts a `TestCombat` preset on its map with a new game session. It
 
 To stop it, set `claude_auto_stop = true`. A new run of `lua/autoplay.lua` deletes the thread of the run before it. The auto-player skips a turn that it ended in the same fight, so a restart does not end a turn twice.
 
+## Game speed
+
+`scripts/speed.sh N` calls `SetTimeFactor(N * const.DefaultTimeFactor)`. The time factor at normal speed is `const.DefaultTimeFactor`. It was 1100 in the game on 2026-12-06, and 1000 in the extracted source (`CommonLua/Core/const.lua:113`). No loaded mod sets it. Everything below is **Tested** on 2026-12-06, except where a source path is given.
+
+- **Effect.** At `speed.sh 8`, game time ran at 8.8 times real time. One auto-player fight of `F10_Skirmish_Sniper_Grenadier_Goon` took 389 s from the first move to the end. The same fight took 10 to 13 minutes at normal speed. So most of the time of a fight is real time that the game speed does not change. That part was not measured. Only speed 8 ran. The automated tests of the engine run at a time factor of 50000 (`Lua/GameRecording.lua:13`).
+- **Results.** The fight at speed 8 had 5 merc interrupts and 1 enemy interrupt. Four fights at normal speed had 4 to 16 merc interrupts and 0 to 3 enemy interrupts. The 3 Lua errors of the fight at speed 8 also came at normal speed.
+- **Loads.** A load sets the game speed back to normal (`OnMsg.LoadGame`, `CommonLua/Libs/Network/NetworkSync.lua:164`). The start of a test fight also did this. Combat start and turn changes kept the speed.
+- **Saves.** A save does not keep the game speed. JA3 removes it from the saved globals with `PersistableGlobals.NetTimeFactor = false` (`Lua/GameSession.lua:69`). The retail build runs in its own process. So the speed of a playtest cannot reach a game of the user.
+- **Fast forward.** When `g_FastForwardGameSpeed` is not `"Normal"`, the game sets its own speed each time player control changes (`Lua/Tactical/Combat.lua:86-100, 803-808`). Test fights start with `"Normal"`. In a save that has fast forward on, the speed of `speed.sh` lasts until the next turn change.
+
 ## Change the mod list
 
 `AccountStorage.LoadMods` is the list of mods that the game loads at start, in load order. This procedure ran on 2026-11-16, and all 33 mods loaded again in the same order after the restore.

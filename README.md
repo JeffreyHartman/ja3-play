@@ -13,7 +13,8 @@ The skill has instructions, a table of engine calls, and small scripts:
 | `skills/ja3-play/SKILL.md` | The steps: launch, load a save, play, stop. |
 | `skills/ja3-play/reference.md` | Engine calls that worked in a test, and calls found in the game source. |
 | `skills/ja3-play/scripts/launch.sh` | Linux: starts `JA3Debug.exe` through Proton and waits for the debugger. |
-| `skills/ja3-play/scripts/stop.sh` | Linux: stops the game. |
+| `skills/ja3-play/scripts/stop.sh` | Linux: sets the game speed back to normal and stops the game. |
+| `skills/ja3-play/scripts/speed.sh` | Sets the game speed to a multiple of normal speed. |
 | `skills/ja3-play/scripts/lua.py` | Runs Lua in the game and prints the result. Python 3, standard library only. |
 | `skills/ja3-play/scripts/log.sh` | Linux: prints the errors and tagged lines of the newest debug log, from the start or from a marker line. |
 | `skills/ja3-play/scripts/wait.sh` | Evaluates a Lua expression until it returns true. |

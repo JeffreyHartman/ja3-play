@@ -37,12 +37,13 @@ If a check fails, fix the code in this session, deploy it, and send the retest t
 1. **Launch.** On Linux, run `scripts/launch.sh`. It finds the game and Proton in the Steam libraries and starts the debug build through Proton. If the debugger already listens, it starts nothing. On Windows, run `JA3Debug.exe -no_interactive_asserts` from the game folder. Done when the script prints `debugger listening`.
 2. **Wait for the main menu.** Run `scripts/wait.sh 'GetDialog("PreGameMenu") ~= nil'`. Done when it prints `OK true`. Before that, the debugger already answers, but the save list is not ready. This took about 20 s after the port opened.
 3. **Load a save or start a test fight.** A test fight needs no save and starts the same party each time. For a combat test, use it unless the user names a save. Its steps are in [reference.md](reference.md#test-fights). To play the fight without a turn-by-turn loop, start the auto-player. See [reference.md](reference.md#auto-player). For a save, list the saves and load one in a thread. The calls are in [reference.md](reference.md#load-and-save). Then run `scripts/wait-load.sh`. After a load, the loading screen stays open and waits for a click on "Start". The script waits for the loaded state and clicks Start. Then close the satellite view and the notification popup if they are open, because they pause the game. Done when `PauseReasons` is empty.
+   - To play faster, run `scripts/speed.sh 8` after the load. Each load sets the game speed back to normal. See [reference.md](reference.md#game-speed).
 4. **Play.** Repeat this loop:
    - Read the state with `scripts/lua.py lua/state.lua`. The `ctl=true` units are the units that the player controls now.
    - Run one action in a game-time thread. See [Lua in the debugger](#lua-in-the-debugger).
    - Wait until the action ends with `scripts/wait.sh EXPR`: the AP changed, the team changed, or the combat ended.
    - Read the log of the action with `scripts/log.sh -s MARK`. MARK is the text of a `[PROBE]` line that you printed before the action. Then the output starts at that line. `-e MARK` stops it at a later `[PROBE]` line.
-5. **Stop and clean up.** Run `scripts/stop.sh`. Delete each screenshot that you wrote. Done when the script prints `stopped`.
+5. **Stop and clean up.** Run `scripts/stop.sh`. It sets the game speed back to normal before it stops the game. If the user wants the game to stay open, run `scripts/speed.sh 1` in place of `scripts/stop.sh`. Delete each screenshot that you wrote. Done when the script prints `stopped`.
 
 Do not forward port 8165 to another machine except through SSH. Any client on the port can run any code with `io` and `os`.
 
@@ -70,6 +71,6 @@ Do not forward port 8165 to another machine except through SSH. Any client on th
 - `u.side` is nil. Use `u.team.side`. `control` of a team is `UI` for the player and `AI` for the computer.
 - The debug build logs Lua errors that the release build hides, also from other mods. Keep only the errors with a stack line in the mod under test. After each load, many `Trying to use a UserText before AsyncFilterUserTexts` errors come through `CommonLua` localization. They are not from the mod under test if no stack line names the mod as the origin. `scripts/log.sh` drops them, unless you give it `-r`. Give it a tag pattern for the lines of that mod, for example `scripts/log.sh '\[IIS\]|\[PROBE\]'`. It also reads the log of the retail build, for a game that the user plays. See the header of the script for its options.
 - `QuickSave()` replaces the one quick save of the current campaign. Tell the user before you quick save in their campaign.
-- Hit rolls are random. To compare two versions of a mod, run each one several times from the same save.
+- Hit rolls are random. To compare two versions of a mod, run each one several times from the same save, at the same game speed.
 - `WriteScreenshot` captures the 3D scene only, with no UI. A desktop screenshot of the UI did not work while the desktop was locked.
 - Over SSH, `scripts/launch.sh` sets the display variables of the local desktop. The game opens a real window there.

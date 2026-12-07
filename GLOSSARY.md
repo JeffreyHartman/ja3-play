@@ -28,6 +28,10 @@ _Avoid_: test combat, skirmish (alone)
 Lua that plays the player side of a fight: each merc attacks or moves, and then the turn ends.
 _Avoid_: autoplay, bot
 
+**Game speed**:
+How fast game time passes, as a multiple of normal speed. The engine stores it as the time factor, which is `const.DefaultTimeFactor` at normal speed.
+_Avoid_: time scale, time factor (alone)
+
 **Playtest agent**:
 A subagent that runs the skill inline for the game test of other work, and reports PASS or FAIL for each check.
 _Avoid_: test agent, game agent
